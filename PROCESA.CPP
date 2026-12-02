@@ -254,16 +254,14 @@ void Procesa()
 				Micro.PC|=*(Memoria.Raw_mem+Micro.SP);
 				Micro.PC--;
 			} else if(op==0x3e) {
-				tmp=Micro.PC+1;
-				*(Memoria.Raw_mem+Micro.SP)=Micro.PC&0xff;
+				donde=Micro.PC+1;
+				*(Memoria.Raw_mem+Micro.SP)=donde&0xff;
 				Micro.SP--;
-				*(Memoria.Raw_mem+Micro.SP)=Micro.PC>>8;
+				*(Memoria.Raw_mem+Micro.SP)=donde>>8;
 				Micro.SP--;
 				*(Memoria.Raw_mem+Micro.SP)=Micro.IX&0xff;
 				Micro.SP--;
 				*(Memoria.Raw_mem+Micro.SP)=Micro.IX>>8;
-				Micro.SP--;
-				*(Memoria.Raw_mem+Micro.SP)=Micro.PC&0xff;
 				Micro.SP--;
 				*(Memoria.Raw_mem+Micro.SP)=Micro.A;
 				Micro.SP--;

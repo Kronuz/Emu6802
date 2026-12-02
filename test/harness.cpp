@@ -62,7 +62,8 @@ int main() {
 
   check("CBA, A=$01 B=$02", run(0x01, 0x02, 0, {0x11}), 0x01, N | C, "");
   Res w = run(0, 0, 0, {0x3E});
-  bool wok = w.sp == 0x01ff - 7;
+  // The frame, top down: PC+1 (low, high), IX (low, high), A, B, CC.
+  bool wok = w.sp == 0x01ff - 7 && mem[0x1ff] == 0x01 && mem[0x1fe] == 0x01;
   if (!wok) fails++;
   total++;
   printf("%-4s %-34s SP moved %d bytes | real 6800: 7 bytes  %s\n", wok ? "ok" : "BUG",
