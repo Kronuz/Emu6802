@@ -72,6 +72,8 @@ int main() {
   check("ADDA #$01, A=$01, V was set", run(0x01, 0, V, {0x8B, 0x01}), 0x02, 0, "");
   check("ADDB #$0F, B=$01 (A shown)", run(0, 0x01, 0, {0xCB, 0x0F}), 0x00, H, "");
   check("ADCA #$00, A=$0F, C=1", run(0x0F, 0, C, {0x89, 0x00}), 0x10, H, "");
+  check("ADDA #$55 then DAA, A=$45", run(0x45, 0, 0, {0x8B, 0x55, 0x19}, 2), 0x00, Z | C, "");
+  check("ADDA #$27 then DAA, A=$15", run(0x15, 0, 0, {0x8B, 0x27, 0x19}, 2), 0x42, 0, "");
   Res w = run(0, 0, 0, {0x3E});
   // The frame, top down: PC+1 (low, high), IX (low, high), A, B, CC.
   bool wok = w.sp == 0x01ff - 7 && mem[0x1ff] == 0x01 && mem[0x1fe] == 0x01;
