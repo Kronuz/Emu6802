@@ -396,7 +396,7 @@ void Procesa()
 			else AfterDark|=CR;
 			(*mem_operando_IX)>>=1;
 			(*mem_operando_IX)|=tmp;    AfterDark|=NCx|ZCx|V6;
-			} else if(op==0x68) { (*mem_operando_IX)<<=1;     AfterDark|=NCx|ZCx|V6|CCx;  //ASL
+			} else if(op==0x68) { tst=(*mem_operando_IX)<<1; (*mem_operando_IX)=tst; AfterDark|=NCt|ZCt|V6|CCt;  //ASL
 			} else if(op==0x69) { tst=*mem_operando_IX;
 			tst<<=1;
 			tst|=C;
@@ -441,7 +441,7 @@ void Procesa()
 			else AfterDark|=CR;
 			(*mem_operando)>>=1;
 			(*mem_operando)|=tmp;       AfterDark|=NCm|ZCm|V6;
-			} else if(op==0x78) { (*mem_operando)<<=1;        AfterDark|=NCm|ZCm|V6|CCm;
+			} else if(op==0x78) { tst=(*mem_operando)<<1; (*mem_operando)=tst; AfterDark|=NCt|ZCt|V6|CCt;
 			} else if(op==0x79) { tst=*mem_operando;
 			tst<<=1;
 			tst|=C;
