@@ -103,7 +103,7 @@ void Procesa()
 	long esp;
 	unsigned short donde;
 	unsigned long AfterDark=0;
-	int VCF=FALSE;
+	int VCF=0, va=0, vb=0;  // VCF: 1 add, 2 subtract; va, vb: its operands
 
 	///////////////////////////////////////////////////////////////////////////
 	// Simulacion de la velocidad /////////////////////////////////////////////
@@ -169,11 +169,11 @@ void Procesa()
 			} else if(op==0x0f) { AfterDark|=IS;
 			} else if(op==0x10) {
 				tt=( ( (~B)&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=B; VCF=2;
 				A += tt;  //SBA
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
-			} else if(op==0x11) { if((A&0x80)&&(B&0x80)) VCF=TRUE;
+			} else if(op==0x11) { va=A; vb=B; VCF=2;
 			tst=A-B;                      AfterDark|=NCt|ZCt|VCt|CCt;  //CBA
 			} else if(op==0x16) { B=A; AfterDark|=NCb|ZCb|VR;
 			} else if(op==0x17) { A=B; AfterDark|=NCa|ZCa|VR;
@@ -193,7 +193,7 @@ void Procesa()
 				A<<=4;
 				A|=l;
 				AfterDark|=NCa|ZCa|VCa;  //FALTA SUBREFLUJO
-			} else if(op==0x1b) { if((A&0x80)&&(B&0x80)) VCF=TRUE;
+			} else if(op==0x1b) { va=A; vb=B; VCF=1;
 			A+=B;                       AfterDark|=HCa|NCa|ZCa|VCa|CCa;  //ABA
 			}
 			/////////////////////////////////////////////////////////////////////////////
@@ -465,15 +465,15 @@ void Procesa()
 		if(op<=0x8f) {
 			if(op==0x80) {
 				tt=( ( (~operando)&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=operando; VCF=2;
 				A += tt;
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
-			} else if(op==0x81) { if((A&0x80)&&(operando&0x80)) VCF=TRUE;
+			} else if(op==0x81) { va=A; vb=operando; VCF=2;
 			tst=A-operando;               AfterDark|=NCt|ZCt|VCt|CCt;  //CMP A
 			} else if(op==0x82) {
 				tt=( ( (~(operando+C))&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=operando; VCF=2;
 				A += tt;
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
@@ -481,10 +481,10 @@ void Procesa()
 			} else if(op==0x85) { tst=A&operando;               AfterDark|=NCt|ZCt|VR;  //BIT A
 			} else if(op==0x86) { A=operando;         AfterDark|=NCa|ZCa|VR; //LDA A
 			} else if(op==0x88) { A^=operando;                AfterDark|=NCa|ZCa|VR;  //EOR A
-			} else if(op==0x89) { if((A&0x80)&&(operando&0x80)) VCF=TRUE;
+			} else if(op==0x89) { va=A; vb=operando; VCF=1;
 			A+=operando+C;              AfterDark|=HCa|NCa|ZCa|VCa|CCa;  //ADC A
 			} else if(op==0x8a) { A|=operando;                AfterDark|=NCa|ZCa|VR;  //OR A
-			} else if(op==0x8b) { if((A&0x80)&&(operando&0x80)) VCF=TRUE;
+			} else if(op==0x8b) { va=A; vb=operando; VCF=1;
 			A+=operando;                AfterDark|=HCa|NCa|ZCa|VCa|CCa;  //ADD A
 			} else if(op==0x8c) { tst=Micro.IX-operando;               AfterDark|=N9|ZCt|V8;
 			} else if(op==0x8d) { //BSR
@@ -503,16 +503,16 @@ void Procesa()
 			if(op==0x90) {
 				tmp=*mem_operando;
 				tt=( ( (~tmp)&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=tmp; VCF=2;
 				A += tt;
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
-			} else if(op==0x91) { if((A&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0x91) { va=A; vb=*mem_operando; VCF=2;
 			tst=A-*mem_operando;          AfterDark|=NCt|ZCt|VCt|CCt;
 			} else if(op==0x92) {
 				tmp=*mem_operando;
 				tt=( ( (~(tmp+C))&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=tmp; VCF=2;
 				A += tt;
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
@@ -521,10 +521,10 @@ void Procesa()
 			} else if(op==0x96) { A=*mem_operando;    AfterDark|=NCa|ZCa|VR;
 			} else if(op==0x97) { *mem_operando=Micro.A;    AfterDark|=NCa|ZCa|VR;
 			} else if(op==0x98) { A^=*mem_operando;           AfterDark|=NCa|ZCa|VR;
-			} else if(op==0x99) { if((A&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0x99) { va=A; vb=*mem_operando; VCF=1;
 			A+=*mem_operando+C;         AfterDark|=HCa|NCa|ZCa|VCa|CCa;
 			} else if(op==0x9a) { A|=*mem_operando;           AfterDark|=NCa|ZCa|VR;
-			} else if(op==0x9b) { if((A&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0x9b) { va=A; vb=*mem_operando; VCF=1;
 			A+=*mem_operando;           AfterDark|=HCa|NCa|ZCa|VCa|CCa;
 			} else if(op==0x9c) {
 				tmp=*mem_operando;
@@ -547,16 +547,16 @@ void Procesa()
 			if(op==0xa0) {
 				tmp=*mem_operando_IX;
 				tt=( ( (~tmp)&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=tmp; VCF=2;
 				A += tt;
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
-			} else if(op==0xa1) { if((A&0x80)&&((*mem_operando_IX)&0x80)) VCF=TRUE;
+			} else if(op==0xa1) { va=A; vb=*mem_operando_IX; VCF=2;
 			tst=A-*mem_operando_IX;       AfterDark|=NCt|ZCt|VCt|CCt;
 			} else if(op==0xa2) {
 				tmp=*mem_operando_IX;
 				tt=( ( (~(tmp+C))&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=tmp; VCF=2;
 				A += tt;
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
@@ -565,10 +565,10 @@ void Procesa()
 			} else if(op==0xa6) { A=*mem_operando_IX; AfterDark|=NCa|ZCa|VR;
 			} else if(op==0xa7) { *mem_operando_IX=Micro.A; AfterDark|=NCa|ZCa|VR;
 			} else if(op==0xa8) { A^=*mem_operando_IX;        AfterDark|=NCa|ZCa|VR;
-			} else if(op==0xa9) { if((A&0x80)&&((*mem_operando_IX)&0x80)) VCF=TRUE;
+			} else if(op==0xa9) { va=A; vb=*mem_operando_IX; VCF=1;
 			A+=*mem_operando_IX+C;      AfterDark|=HCa|NCa|ZCa|VCa|CCa;
 			} else if(op==0xaa) { A|=*mem_operando_IX;        AfterDark|=NCa|ZCa|VR;
-			} else if(op==0xab) { if((A&0x80)&&((*mem_operando_IX)&0x80)) VCF=TRUE;
+			} else if(op==0xab) { va=A; vb=*mem_operando_IX; VCF=1;
 			A+=*mem_operando_IX;        AfterDark|=HCa|NCa|ZCa|VCa|CCa;
 			} else if(op==0xac) {
 				tmp=*mem_operando_IX;
@@ -598,16 +598,16 @@ void Procesa()
 			if(op==0xb0) {
 				tmp=*mem_operando;
 				tt=( ( (~tmp)&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=tmp; VCF=2;
 				A += tt;
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
-			} else if(op==0xb1) { if((A&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xb1) { va=A; vb=*mem_operando; VCF=2;
 			tst=A-*mem_operando;          AfterDark|=NCt|ZCt|VCt|CCt;
 			} else if(op==0xb2) {
 				tmp=*mem_operando;
 				tt=( ( (~(tmp+C))&0xff ) + 1 );
-				if((A&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=A; vb=tmp; VCF=2;
 				A += tt;
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
@@ -616,10 +616,10 @@ void Procesa()
 			} else if(op==0xb6) { A=*mem_operando;    AfterDark|=NCa|ZCa|VR;
 			} else if(op==0xb7) { *mem_operando=Micro.A;    AfterDark|=NCa|ZCa|VR;
 			} else if(op==0xb8) { A^=*mem_operando;           AfterDark|=NCa|ZCa|VR;
-			} else if(op==0xb9) { if((A&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xb9) { va=A; vb=*mem_operando; VCF=1;
 			A+=*mem_operando+C;         AfterDark|=HCa|NCa|ZCa|VCa|CCa;
 			} else if(op==0xba) { A|=*mem_operando;           AfterDark|=NCa|ZCa|VR;
-			} else if(op==0xbb) { if((A&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xbb) { va=A; vb=*mem_operando; VCF=1;
 			A+=*mem_operando;           AfterDark|=HCa|NCa|ZCa|VCa|CCa;
 			} else if(op==0xbc) {
 				tmp=*mem_operando;
@@ -648,15 +648,15 @@ void Procesa()
 		} else if(op<=0xcf) {
 			if(op==0xc0) {
 				tt=( ( (~operando)&0xff ) + 1 );
-				if((B&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=B; vb=operando; VCF=2;
 				B += tt;
 				B=(B&0xff)|((~B)&0x100); ///TST SUB
 				AfterDark|=NCb|ZCb|VCb|CCb;
-			} else if(op==0xc1) { if((B&0x80)&&(operando&0x80)) VCF=TRUE;
+			} else if(op==0xc1) { va=B; vb=operando; VCF=2;
 			tst=B-operando;               AfterDark|=NCt|ZCt|VCt|CCt;  //CMP B
 			} else if(op==0xc2) {
 				tt=( ( (~(operando+C))&0xff ) + 1 );
-				if((B&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=B; vb=operando; VCF=2;
 				B += tt;
 				B=(B&0xff)|((~B)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
@@ -664,10 +664,10 @@ void Procesa()
 			} else if(op==0xc5) { tst=B&operando;               AfterDark|=NCt|ZCt|VR;  //BIT B
 			} else if(op==0xc6) { B=operando;         AfterDark|=NCb|ZCb|VR; //LDA B
 			} else if(op==0xc8) { B^=operando;                AfterDark|=NCb|ZCb|VR;  //EOR B
-			} else if(op==0xc9) { if((B&0x80)&&(operando&0x80)) VCF=TRUE;
+			} else if(op==0xc9) { va=B; vb=operando; VCF=1;
 			B+=operando+C;              AfterDark|=HCb|NCb|ZCb|VCb|CCb;  //ADC B
 			} else if(op==0xca) { B|=operando;                AfterDark|=NCb|ZCb|VR;  //OR B
-			} else if(op==0xcb) { if((B&0x80)&&(operando&0x80)) VCF=TRUE;
+			} else if(op==0xcb) { va=B; vb=operando; VCF=1;
 			B+=operando;                AfterDark|=HCb|NCb|ZCb|VCb|CCb;  //ADD B
 			} else if(op==0xce) { Micro.IX=operando;
 			tst=Micro.IX;
@@ -678,16 +678,16 @@ void Procesa()
 			if(op==0xd0) {
 				tmp=*mem_operando;
 				tt=( ( (~tmp)&0xff ) + 1 );
-				if((B&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=B; vb=tmp; VCF=2;
 				B += tt;
 				B=(B&0xff)|((~B)&0x100); ///TST SUB
 				AfterDark|=NCb|ZCb|VCb|CCb;
-			} else if(op==0xd1) { if((B&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xd1) { va=B; vb=*mem_operando; VCF=2;
 			tst=B-*mem_operando;          AfterDark|=NCt|ZCt|VCt|CCt;
 			} else if(op==0xd2) {
 				tmp=*mem_operando;
 				tt=( ( (~(tmp+C))&0xff ) + 1 );
-				if((B&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=B; vb=tmp; VCF=2;
 				B += tt;
 				B=(B&0xff)|((~B)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
@@ -696,10 +696,10 @@ void Procesa()
 			} else if(op==0xd6) { B=*mem_operando;    AfterDark|=NCb|ZCb|VR;
 			} else if(op==0xd7) { *mem_operando=Micro.B;    AfterDark|=NCb|ZCb|VR;
 			} else if(op==0xd8) { B^=*mem_operando;           AfterDark|=NCb|ZCb|VR;
-			} else if(op==0xd9) { if((B&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xd9) { va=B; vb=*mem_operando; VCF=1;
 			B+=*mem_operando+C;         AfterDark|=HCb|NCb|ZCb|VCb|CCb;
 			} else if(op==0xda) { B|=*mem_operando;           AfterDark|=NCb|ZCb|VR;
-			} else if(op==0xdb) { if((B&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xdb) { va=B; vb=*mem_operando; VCF=1;
 			B+=*mem_operando;           AfterDark|=HCb|NCb|ZCb|VCb|CCb;
 			} else if(op==0xde) { tst=*mem_operando;
 			tst<<=8;
@@ -716,16 +716,16 @@ void Procesa()
 			if(op==0xe0) {
 				tmp=*mem_operando_IX;
 				tt=( ( (~tmp)&0xff ) + 1 );
-				if((B&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=B; vb=tmp; VCF=2;
 				B += tt;
 				B=(B&0xff)|((~B)&0x100); ///TST SUB
 				AfterDark|=NCb|ZCb|VCb|CCb;
-			} else if(op==0xe1) { if((B&0x80)&&((*mem_operando_IX)&0x80)) VCF=TRUE;
+			} else if(op==0xe1) { va=B; vb=*mem_operando_IX; VCF=2;
 			tst=B-*mem_operando_IX;       AfterDark|=NCt|ZCt|VCt|CCt;
 			} else if(op==0xe2) {
 				tmp=*mem_operando_IX;
 				tt=( ( (~(tmp+C))&0xff ) + 1 );
-				if((B&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=B; vb=tmp; VCF=2;
 				B += tt;
 				B=(B&0xff)|((~B)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
@@ -734,10 +734,10 @@ void Procesa()
 			} else if(op==0xe6) { B=*mem_operando_IX; AfterDark|=NCb|ZCb|VR;
 			} else if(op==0xe7) { *mem_operando_IX=Micro.B; AfterDark|=NCb|ZCb|VR;
 			} else if(op==0xe8) { B^=*mem_operando_IX;        AfterDark|=NCb|ZCb|VR;
-			} else if(op==0xe9) { if((B&0x80)&&((*mem_operando_IX)&0x80)) VCF=TRUE;
+			} else if(op==0xe9) { va=B; vb=*mem_operando_IX; VCF=1;
 			B+=*mem_operando_IX+C;      AfterDark|=HCb|NCb|ZCb|VCb|CCb;
 			} else if(op==0xea) { B|=*mem_operando_IX;        AfterDark|=NCb|ZCb|VR;
-			} else if(op==0xeb) { if((B&0x80)&&((*mem_operando_IX)&0x80)) VCF=TRUE;
+			} else if(op==0xeb) { va=B; vb=*mem_operando_IX; VCF=1;
 			B+=*mem_operando_IX;        AfterDark|=HCb|NCb|ZCb|VCb|CCb;
 			} else if(op==0xee) { tst=*mem_operando_IX;
 			tst<<=8;
@@ -754,16 +754,16 @@ void Procesa()
 			if(op==0xf0) {
 				tmp=*mem_operando;
 				tt=( ( (~tmp)&0xff ) + 1 );
-				if((B&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=B; vb=tmp; VCF=2;
 				B += tt;
 				B=(B&0xff)|((~B)&0x100); ///TST SUB
 				AfterDark|=NCb|ZCb|VCb|CCb;
-			} else if(op==0xf1) { if((B&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xf1) { va=B; vb=*mem_operando; VCF=2;
 			tst=B-*mem_operando;          AfterDark|=NCt|ZCt|VCt|CCt;
 			} else if(op==0xf2) {
 				tmp=*mem_operando;
 				tt=( ( (~(tmp+C))&0xff ) + 1 );
-				if((B&0x80)&&(tt&0x80)) VCF=TRUE;
+				va=B; vb=tmp; VCF=2;
 				B += tt;
 				B=(B&0xff)|((~B)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
@@ -772,10 +772,10 @@ void Procesa()
 			} else if(op==0xf6) { B=*mem_operando;    AfterDark|=NCb|ZCb|VR;
 			} else if(op==0xf7) { *mem_operando=Micro.B;    AfterDark|=NCb|ZCb|VR;
 			} else if(op==0xf8) { B^=*mem_operando;           AfterDark|=NCb|ZCb|VR;
-			} else if(op==0xf9) { if((B&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xf9) { va=B; vb=*mem_operando; VCF=1;
 			B+=*mem_operando+C;         AfterDark|=HCb|NCb|ZCb|VCb|CCb;
 			} else if(op==0xfa) { B|=*mem_operando;           AfterDark|=NCb|ZCb|VR;
-			} else if(op==0xfb) { if((B&0x80)&&((*mem_operando)&0x80)) VCF=TRUE;
+			} else if(op==0xfb) { va=B; vb=*mem_operando; VCF=1;
 			B+=*mem_operando;           AfterDark|=HCb|NCb|ZCb|VCb|CCb;
 			} else if(op==0xfe) { tst=*mem_operando;
 			tst<<=8;
@@ -818,20 +818,11 @@ void Procesa()
 			else Fnc|=CR;
 		}
 	}
-	if((Fnc&VC)&&VCF) {
-		if(SubFnc==1) {
-			if((A&0x80)==0) Fnc|=VS;
-			else Fnc|=VR;
-		}
-		else if(SubFnc==2) {
-			if((B&0x80)==0) Fnc|=VS;
-			else Fnc|=VR;
-		}
-		else if(SubFnc==5) {
-			if((tmp&0x80)==0) Fnc|=VS;
-			else Fnc|=VR;
-		}
-		//FALTA
+	if(Fnc&VC) {
+		int r=(SubFnc==1)?A:(SubFnc==2)?B:tst;
+		int v=(VCF==1)?~(va^vb)&(va^r):(va^vb)&(va^r);  // signs in agree (add) or differ (sub), sign out differs
+		if(VCF&&(v&0x80)) Fnc|=VS;
+		else Fnc|=VR;
 	}
 	if(Fnc&ZC) {
 		if(SubFnc==1) {
