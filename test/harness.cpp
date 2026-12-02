@@ -63,6 +63,7 @@ int main() {
   check("CBA, A=$01 B=$02", run(0x01, 0x02, 0, {0x11}), 0x01, N | C, "");
   check("NEGA, A=$80", run(0x80, 0, 0, {0x40}), 0x80, N | V | C, "");
   check("NEGA, A=$00", run(0x00, 0, 0, {0x40}), 0x00, Z, "");
+  check("ASL $0200, M=$40 (A unchanged)", run(0x00, 0, 0, {0x78, 0x02, 0x00}, 1, 0x200, 0x40), 0x00, N | V, "");
   Res w = run(0, 0, 0, {0x3E});
   // The frame, top down: PC+1 (low, high), IX (low, high), A, B, CC.
   bool wok = w.sp == 0x01ff - 7 && mem[0x1ff] == 0x01 && mem[0x1fe] == 0x01;
