@@ -296,7 +296,7 @@ void Procesa()
 	} else if(op<=0x7f) {
 		if(op<=0x4f) {
 			if(op==0x40) { A=((~A)&0xff)+1;
-			if(A&0x80) AfterDark|=VS;
+			if((A&0xff)==0x80) AfterDark|=VS;
 			else AfterDark|=VR;
 			if(A&0xff) AfterDark|=CS;
 			else AfterDark|=CR;
@@ -334,7 +334,7 @@ void Procesa()
 			/////////////////////////////////////////////////////////////////////////////
 		} else if(op<=0x5f) {
 			if(op==0x50) { B=((~B)&0xff)+1;
-			if(B&0x80) AfterDark|=VS;
+			if((B&0xff)==0x80) AfterDark|=VS;
 			else AfterDark|=VR;
 			if(B&0xff) AfterDark|=CS;
 			else AfterDark|=CR;
@@ -373,7 +373,7 @@ void Procesa()
 		} else if(op<=0x6f) {
 			if(op==0x60) { tst=(*mem_operando_IX);
 			tst=((~tst)&0xff)+1;
-			if(tst&0x80) AfterDark|=VS;
+			if((tst&0xff)==0x80) AfterDark|=VS;
 			else AfterDark|=VR;
 			if(tst&0xff) AfterDark|=CS;
 			else AfterDark|=CR;
@@ -418,7 +418,7 @@ void Procesa()
 		} else if(op<=0x7f) {
 			if(op==0x70) { tst=(*mem_operando);
 			tst=((~tst)&0xff)+1;
-			if(tst&0x80) AfterDark|=VS;
+			if((tst&0xff)==0x80) AfterDark|=VS;
 			else AfterDark|=VR;
 			if(tst&0xff) AfterDark|=CS;
 			else AfterDark|=CR;
