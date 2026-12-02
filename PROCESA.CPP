@@ -135,7 +135,7 @@ void Procesa()
 			for(esp=0; esp<SpeedFactor4; esp++);
 		else if(op>=0x30&&op<=0x3f) for(esp=0; esp<SpeedFactor2; esp++);
 
-		if((op&0xf==7)&&op>=0x90) for(esp=0; esp<SpeedFactor; esp++);
+		if(((op&0xf)==7)&&op>=0x90) for(esp=0; esp<SpeedFactor; esp++);
 
 
 		if(op==0x8d) for(esp=0; esp<SpeedFactor6; esp++);
