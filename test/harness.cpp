@@ -70,6 +70,8 @@ int main() {
   check("CMPA #$01, A=$80", run(0x80, 0, 0, {0x81, 0x01}), 0x80, V, "");
   check("ADDA #$40, A=$40, V was set", run(0x40, 0, V, {0x8B, 0x40}), 0x80, N | V, "");
   check("ADDA #$01, A=$01, V was set", run(0x01, 0, V, {0x8B, 0x01}), 0x02, 0, "");
+  check("ADDB #$0F, B=$01 (A shown)", run(0, 0x01, 0, {0xCB, 0x0F}), 0x00, H, "");
+  check("ADCA #$00, A=$0F, C=1", run(0x0F, 0, C, {0x89, 0x00}), 0x10, H, "");
   Res w = run(0, 0, 0, {0x3E});
   // The frame, top down: PC+1 (low, high), IX (low, high), A, B, CC.
   bool wok = w.sp == 0x01ff - 7 && mem[0x1ff] == 0x01 && mem[0x1fe] == 0x01;

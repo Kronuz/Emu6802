@@ -869,26 +869,9 @@ void Procesa()
 		}
 	}
 	if(Fnc&HC) {
-		if(SubFnc==1) {
-			if(A&0x10) Fnc|=HS;
-			else Fnc|=HR;
-		}
-		else if(SubFnc==2) {
-			if(B&0x10) Fnc|=HS;
-			else Fnc|=HR;
-		}
-		else if(SubFnc==3) {
-			if(*mem_operando&0x10) Fnc|=HS;
-			else Fnc|=HR;
-		}
-		else if(SubFnc==4) {
-			if(*mem_operando_IX&0x10) Fnc|=HS;
-			else Fnc|=HR;
-		}
-		else if(SubFnc==5) {
-			if(tst&0x10) Fnc|=HS;
-			else Fnc|=HR;
-		}
+		int r=(SubFnc==1)?A:(SubFnc==2)?B:tst;
+		if((va^vb^r)&0x10) Fnc|=HS;  // carry out of bit 3
+		else Fnc|=HR;
 	}
 	if(Fnc&N9) {
 		if(tst&0x8000) Fnc|=NS;
