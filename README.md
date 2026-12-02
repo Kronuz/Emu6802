@@ -18,10 +18,10 @@ With [DOSBox Staging](https://www.dosbox-staging.org): `dosbox Emu6802.exe`. Pre
 
 ## Read more
 
-- [How to Emulate a 6802](https://kronuz.github.io/blog/how-to-emulate-a-6802/): the real code,
+- [How to Emulate a 6802](https://kronuz.com/blog/how-to-emulate-a-6802/): the real code,
   and the bugs a test harness found in it 27 years later.
-- [Emu6802](https://kronuz.github.io/projects/early-work/emu6802/) on my blog.
+- [Emu6802](https://kronuz.com/projects/early-work/emu6802/) on my blog.
 
-Part of my [early work](https://kronuz.github.io/projects/early-work/), the projects from my first website, recovered from an old backup.
+Part of my [early work](https://kronuz.com/projects/early-work/), the projects from my first website, recovered from an old backup.
 
 Released under the MIT license, see `LICENSE`.
