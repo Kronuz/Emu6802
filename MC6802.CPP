@@ -1517,7 +1517,7 @@ void Llenar()
 	beep(1500);
 	ShowMouse(FALSE);
 	Box(1,23,79,23,COL_GLOBAL_INPUT_OK);
-	Escribe(2,24,"La memoria fua llenada!",COL_GLOBAL_INPUT_OK);
+	Escribe(2,24,"La memoria fue llenada!",COL_GLOBAL_INPUT_OK);
 	Delay(2000);
 	Box(1,23,79,23,COL_GLOBAL_BORDE);
 	ShowMouse(TRUE);
