@@ -177,22 +177,12 @@ void Procesa()
 			tst=A-B;                      AfterDark|=NCt|ZCt|VCt|CCt;  //CBA
 			} else if(op==0x16) { B=A; AfterDark|=NCb|ZCb|VR;
 			} else if(op==0x17) { A=B; AfterDark|=NCa|ZCa|VR;
-			} else if(op==0x19) {
-				int h,l;
-				h=((A>>4)&0xf);
-				l=(A&0xf);
-				if(l>9) {
-					l-=10;
-					h++;
-				}
-				if(h>9) {
-					h-=10;
-					AfterDark|=CS;
-				}
-				A=h;
-				A<<=4;
-				A|=l;
-				AfterDark|=NCa|ZCa|VCa;  //FALTA SUBREFLUJO
+			} else if(op==0x19) {  //DAA
+				int l=A&0x0f, h=(A>>4)&0x0f, adj=0;
+				if((Micro.CC&CC_Nibble_Acarreo)||l>9) adj|=0x06;
+				if(C||h>9||(h>8&&l>9)) { adj|=0x60; AfterDark|=CS; }
+				A+=adj;
+				AfterDark|=NCa|ZCa|VCa;
 			} else if(op==0x1b) { va=A; vb=B; VCF=1;
 			A+=B;                       AfterDark|=HCa|NCa|ZCa|VCa|CCa;  //ABA
 			}
