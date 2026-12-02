@@ -174,6 +174,7 @@ void Procesa()
 				A=(A&0xff)|((~A)&0x100); ///TST SUB
 				AfterDark|=NCa|ZCa|VCa|CCa;
 			} else if(op==0x11) { if((A&0x80)&&(B&0x80)) VCF=TRUE;
+			tst=A-B;                      AfterDark|=NCt|ZCt|VCt|CCt;  //CBA
 			} else if(op==0x16) { B=A; AfterDark|=NCb|ZCb|VR;
 			} else if(op==0x17) { A=B; AfterDark|=NCa|ZCa|VR;
 			} else if(op==0x19) {
@@ -206,7 +207,6 @@ void Procesa()
 			} else if(op==0x27) { if(Z==1) Micro.PC+=(signed char)(operando&0xff);    //BEQ
 			} else if(op==0x28) { if(V==0) Micro.PC+=(signed char)(operando&0xff);        //BVC
 			} else if(op==0x29) { if(V==1) Micro.PC+=(signed char)(operando&0xff);        //BVS
-			tst=A-B;                      AfterDark|=NCt|ZCt|VCt|CCt;
 			} else if(op==0x2a) { if(N==0) Micro.PC+=(signed char)(operando&0xff);        //BPL
 			} else if(op==0x2b) { if(N==1) Micro.PC+=(signed char)(operando&0xff);        //BMI
 			} else if(op==0x2C) { if((N^V)==0) Micro.PC+=(signed char)(operando&0xff);  //BGE

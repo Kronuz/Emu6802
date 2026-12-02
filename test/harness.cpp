@@ -60,6 +60,7 @@ int main() {
   check("BVS (not taken), A=B=$01", run(0x01, 0x01, 0, {0x29, 0x02}), 0x01, 0,
         "a branch that should not touch flags runs the compare");
 
+  check("CBA, A=$01 B=$02", run(0x01, 0x02, 0, {0x11}), 0x01, N | C, "");
   Res w = run(0, 0, 0, {0x3E});
   bool wok = w.sp == 0x01ff - 7;
   if (!wok) fails++;
