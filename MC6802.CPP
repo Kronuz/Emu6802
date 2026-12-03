@@ -1699,7 +1699,7 @@ void Splash(int quiet=0)
 	gotoxy(1,1);
 	Box(11,5,68,19, COL_HELP_TXT);
 	Cuadro(11,5,69,21, COL_HELP_TXT);
-	Escribe(39,21, "[Email:german_mb@hotmail.com]", COL_HELP_TXT);
+	Escribe(41,21, "[Email:german.mb@gmail.com]", COL_HELP_TXT);
 	Escribe(13,6,  "      Emu6802 v1.11 áeta por German Mendez Bravo", COL_HELP_ITM);
 	Escribe(13,7,  "        Simulador-Interprete y Ensamblador del", COL_HELP_ITM);
 	Escribe(13,8,  "          Microprocesador MC6802 de Motorola", COL_HELP_ITM);
@@ -1743,7 +1743,7 @@ void Ayuda()
 	Box(4,2,76,21,COL_HELP_BORDE);
 	Cuadro(4,2,77,23,COL_HELP_BORDE);
 	Escribe(5,2, "[                                                                      ]",COL_HELP_BORDE);
-	Escribe(19,23, "[Sugerencias y comentarios a Email:german_mb@hotmail.com]",COL_HELP_BORDE);
+	Escribe(21,23, "[Sugerencias y comentarios a Email:german.mb@gmail.com]",COL_HELP_BORDE);
 	Escribe(6,2, COPYRIGHT, COL_HELP_COPYRIGHT);
 	Escribe(15,3, "       INSTITUTO TECNOLOGICO DE MORELIA",COL_HELP_ITM);
 	Escribe(15,4, "    Ingenieria en Sistemas Computacionales",COL_HELP_TXT);
