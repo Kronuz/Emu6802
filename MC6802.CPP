@@ -313,7 +313,7 @@ void Muestra_Memoria() {
 
 void _memset(void *dest, int ch, int len);
 #pragma aux _memset=\
-	" repnz stosw " \
+	" rep stosw " \
 	parm [edi][ax][ecx];
 
 void Box(int x1, int y1, int x2, int y2, int att)
@@ -821,7 +821,7 @@ char *GetKbd(int x, int y, char *init, int att, int largo, int chars)
 	return buffer;
 }
 
-Resize_Memoria(int n)
+void Resize_Memoria(int n)
 {
 	ShowMouse(FALSE);
 	Box(14,1,79,21,COL_GLOBAL_BORDE);
@@ -838,7 +838,7 @@ Resize_Memoria(int n)
 	ShowMouse(TRUE);
 }
 
-Resize_Codigo(int n)
+void Resize_Codigo(int n)
 {
 	ShowMouse(FALSE);
 	Box(14,1,79,21,COL_GLOBAL_BORDE);

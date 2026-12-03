@@ -9,12 +9,29 @@ animated tracing, breakpoints and memory editing, and emulates a Motorola 6821 P
 ports drive the PC's real parallel port. The interface is in Spanish: *Ayuda* (help), *Ejecuta*
 (run), *Animar* (animate), *Guardar* (save).
 
-Written in C++ with Watcom C/C++ 11.0 and the PMODE/W DOS extender; `run.bat` builds it with
-[Open Watcom](https://github.com/open-watcom/open-watcom-v2). `license.txt` is Open Watcom's.
+Written in C++ with Watcom C/C++ 11.0 and the PMODE/W DOS extender. `license.txt` is Open
+Watcom's.
+
+`Emu6802.exe` is built from this source with [Open
+Watcom 2](https://github.com/open-watcom/open-watcom-v2), so it carries the fixes the test
+harness found. The 2002 release, with its bugs, is in this repository's first commit.
 
 ## Run it
 
 With [DOSBox Staging](https://www.dosbox-staging.org): `dosbox Emu6802.exe`. Press `F1` for help.
+
+## Build it
+
+On macOS or Linux, with Open Watcom 2 and [PMODE/W](http://www.sid6581.net/pmodew/)'s
+`pmodew.exe`:
+
+```sh
+WATCOM=/path/to/open-watcom PMODEW=/path/to/pmodew ./build.sh
+```
+
+That builds `build/Emu6802.exe`. Running `pmwsetup /B0 Emu6802.exe` in DOS removes the PMODE/W
+banner, as `run.bat` did in 2002. `test/run.sh` checks the emulator's core against a real 6800
+with any C++ compiler.
 
 ## Read more
 
